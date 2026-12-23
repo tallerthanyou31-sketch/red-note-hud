@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Red Note HUD | ZO V.2</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="comms.css">
 </head>
 <body>
 <div class="crt" id="crt"></div>
@@ -87,11 +88,31 @@
       </ul>
       <button id="nullBtn" class="wide">SIMULATE NULL EMP AURA</button>
     </div>
+
+    <!-- Comms: talk to ZO V.2 -->
+    <div class="panel comms">
+      <h2>COMMS // ZO V.2 VOICE LINK</h2>
+      <div class="comms-body">
+        <div>
+          <div id="commsLog" aria-live="polite"></div>
+          <form id="commsForm" class="comms-ctrl" autocomplete="off">
+            <input id="commsInput" type="text" placeholder="Type a comms command (try: sitrep)" aria-label="Comms command">
+            <button type="submit">SEND</button>
+          </form>
+        </div>
+        <div>
+          <canvas id="wave" width="600" height="90" aria-label="Transmission waveform"></canvas>
+          <button id="pttBtn" type="button">HOLD TO TALK (PTT)</button>
+          <div id="commsStatus">Channel idle</div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <footer class="foot">CLASSIFICATION: CRIMSON / OBSIDIAN &middot; SIMULATION ONLY</footer>
 </main>
 
 <script src="app.js"></script>
+<script src="comms.js"></script>
 </body>
 </html>
