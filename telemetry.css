@@ -1,5 +1,8 @@
 .tel{grid-column:1/-1}
 #telGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 18px;font-size:12px;text-align:left}
+.tel-card{cursor:pointer;outline:none;padding:0 2px;transition:background .2s}
+.tel-card:hover,.tel-card:focus-visible{background:rgba(122,15,15,.12)}
+.tel-card:focus-visible{box-shadow:0 0 0 1px var(--crimson-hi)}
 .tel-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #2a1010;position:relative}
 .tel-row::before{content:"";position:absolute;left:-8px;top:50%;width:4px;height:4px;background:var(--crimson-hi);box-shadow:0 0 6px var(--crimson-hi);transform:translateY(-50%)}
 .tel-k{letter-spacing:1.5px;opacity:.7;font-size:11px}
@@ -7,6 +10,12 @@
 .tel-v.ok{color:#4fd06b}
 .tel-v.warn{color:var(--crimson-hi);animation:blink 1s infinite}
 .tel-v.dim{opacity:.5}
+.tel-detail{padding:8px 4px 10px 10px;margin-bottom:4px;border-left:2px solid var(--crimson-hi);background:#070708;font-size:11px;animation:telOpen .25s ease}
+.tel-live{letter-spacing:1px;color:var(--crimson-hi);margin-bottom:6px;text-shadow:0 0 6px rgba(184,28,28,.4)}
+.tel-lore{margin:0;line-height:1.5;opacity:.85}
+@keyframes telOpen{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.tel-card.glitch{animation:telGlitch .3s steps(4) 1}
+@keyframes telGlitch{0%{transform:translate(0,0);text-shadow:none}25%{transform:translate(-2px,0);text-shadow:2px 0 #b81c1c,-2px 0 #3d8bff}50%{transform:translate(2px,0);text-shadow:-2px 0 #b81c1c,2px 0 #ffd23f}75%{transform:translate(-1px,0);text-shadow:1px 0 #b81c1c}100%{transform:none;text-shadow:none}}
 .tel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:11px;letter-spacing:2px}
 #telRefresh{padding:6px 12px;font-size:11px}
 #telStamp{opacity:.7}
