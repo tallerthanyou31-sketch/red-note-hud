@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="comms.css">
 <link rel="stylesheet" href="direct.css">
+<link rel="stylesheet" href="telemetry.css">
 </head>
 <body>
 <div class="crt" id="crt"></div>
@@ -109,6 +110,18 @@
         </div>
       </div>
     </div>
+
+    <!-- System telemetry: device monitor -->
+    <div class="panel tel">
+      <h2>SYSTEM TELEMETRY // DEVICE MONITOR</h2>
+      <div class="tel-head">
+        <span id="telStamp">SYNC --</span>
+        <button id="telRefresh" type="button">REFRESH</button>
+      </div>
+      <div class="tel-trace"></div>
+      <div id="telGrid"></div>
+      <p class="tel-foot">Readings come from this browser. Battery needs browser support and may ask for permission. Network speed fields are not available in every browser.</p>
+    </div>
   </section>
 
   <footer class="foot">CLASSIFICATION: CRIMSON / OBSIDIAN &middot; SIMULATION ONLY</footer>
@@ -141,5 +154,6 @@
 <script src="app.js"></script>
 <script src="comms.js"></script>
 <script src="direct.js"></script>
+<script src="telemetry.js"></script>
 </body>
 </html>
