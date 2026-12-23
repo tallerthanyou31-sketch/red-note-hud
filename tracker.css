@@ -1,0 +1,8 @@
+.track{grid-column:auto}
+#trackCanvas{width:100%;max-width:340px;height:auto;display:block;margin:0 auto;border:1px solid var(--crimson);box-shadow:0 0 14px rgba(122,15,15,.35)}
+.tk-status{margin-top:12px;font-size:12px;letter-spacing:2px;text-align:center;min-height:2.6em}
+.tk-line{color:var(--crimson-hi);text-shadow:0 0 6px rgba(184,28,28,.5);animation:blink 2.4s steps(2) infinite}
+.tk-line + .tk-line{color:#f2e6e6;animation:none}
+.tk-list{margin-top:10px;font-size:12px}
+.tk-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #2a1010;letter-spacing:1px}
+.tk-row span:first-child{color:var(--crimson-hi)}
