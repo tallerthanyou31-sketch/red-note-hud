@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red Note HUD | ZO V.2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="crt" id="crt"></div>
+<div id="boot" class="boot"><pre id="bootText"></pre></div>
+<main id="hud" class="hud hidden">
+  <header class="top">
+    <div class="brand"><svg class="knot" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 C75 5 95 25 95 50 C95 75 75 95 50 95 C25 95 5 75 5 50 C5 25 25 5 50 5 Z M30 30 C60 30 70 50 50 50 C30 50 40 70 70 70" fill="none" stroke="#7a0f0f" stroke-width="3"/><path d="M50 15 L50 85 M15 50 L85 50" stroke="#7a0f0f" stroke-width="1" opacity="0.5"/></svg>
+    <div><h1>RED NOTE // H.E.L.M.</h1><p class="sub">ZO V.2 TACTICAL OS &middot; HELMET v2.4</p></div></div>
+    <div class="clock" id="clock">--:--:--</div>
+  </header>
+
+  <section class="grid">
+    <!-- Left: operator stats -->
+    <div class="panel">
+      <h2>OPERATOR STATS</h2>
+      <div id="stats"></div>
+      <h2>TACTICAL LATENCY</h2>
+      <div class="latency">
+        <button class="lat" data-lat="0.15">SHIELD <span>0.15s</span></button>
+        <button class="lat" data-lat="0.42">HELMET <span>0.42s</span></button>
+        <button class="lat" data-lat="0.35">ROPE DART <span>0.35s</span></button>
+      </div>
+      <p class="note" id="latNote">Select a system to run a deploy sequence.</p>
+    </div>
+
+    <!-- Center: radar / minimap -->
+    <div class="panel center">
+      <h2>TARGET TRACKING // <span id="modeLabel">NORMAL</span></h2>
+      <div class="radar-wrap">
+        <svg id="radar" viewBox="0 0 300 300" aria-label="Tactical minimap">
+          <circle cx="150" cy="150" r="140" class="ring"/>
+          <circle cx="150" cy="150" r="95" class="ring"/>
+          <circle cx="150" cy="150" r="50" class="ring"/>
+          <line x1="150" y1="10" x2="150" y2="290" class="grid-line"/>
+          <line x1="10" y1="150" x2="290" y2="150" class="grid-line"/>
+          <line x1="50" y1="50" x2="250" y2="250" class="grid-line faint"/>
+          <line x1="250" y1="50" x2="50" y2="250" class="grid-line faint"/>
+          <text x="150" y="24" class="cmp">N</text>
+          <text x="150" y="284" class="cmp">S</text>
+          <text x="18" y="154" class="cmp">W</text>
+          <text x="282" y="154" class="cmp">E</text>
+          <g id="sweep"><line x1="150" y1="150" x2="150" y2="10" class="sweep-line"/></g>
+          <g id="blips"></g>
+          <circle cx="150" cy="150" r="6" class="self"/>
+        </svg>
+      </div>
+      <div class="row">
+        <div>HEADING <strong id="heading">000&deg;</strong></div>
+        <div>GRID <strong id="grid">A-1</strong></div>
+        <div>LOCKS <strong id="locks">0</strong></div>
+      </div>
+      <div class="btns">
+        <button data-mode="recon">RECON / GHOST</button>
+        <button data-mode="foresight">FORESIGHT</button>
+        <button data-mode="breach">BREACH</button>
+        <button data-mode="shadow">SHADOW / TRAUMA</button>
+        <button data-mode="normal">NORMAL</button>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="optic" checked> OPTIC (Active Red Lumen)</label>
+        <label><input type="checkbox" id="audio" checked> AUDIO CHANNEL</label>
+        <label><input type="checkbox" id="crtToggle" checked> CRT OVERLAY</label>
+      </div>
+      <p class="note" id="modeNote"></p>
+    </div>
+
+    <!-- Right: power -->
+    <div class="panel">
+      <h2>POWER BUS // 1500 Wh</h2>
+      <div class="battery"><div class="fill" id="batFill"></div><span id="batText"></span></div>
+      <p class="note">Est. runtime at current draw: <strong id="runtime">--</strong></p>
+      <div id="draws"></div>
+      <h2>ZO V.2 STATUS</h2>
+      <ul class="status">
+        <li>VOICE COMMAND <span class="ok">ONLINE</span></li>
+        <li>H.E.L.M. TARGETING <span class="ok">LOCKED</span></li>
+        <li>GAUNTLET OLED <span class="ok">ACTIVE</span></li>
+        <li>VAULT LINK (FARADAY) <span class="ok">SECURE</span></li>
+        <li>NULL PROXIMITY <span id="nullState" class="ok">CLEAR</span></li>
+      </ul>
+      <button id="nullBtn" class="wide">SIMULATE NULL EMP AURA</button>
+    </div>
+  </section>
+
+  <footer class="foot">CLASSIFICATION: CRIMSON / OBSIDIAN &middot; SIMULATION ONLY</footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
