@@ -1,0 +1,15 @@
+.comms{grid-column:1/-1}
+.comms-body{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.comms-body{grid-template-columns:1fr}}
+#commsLog{height:200px;overflow-y:auto;border:1px solid #3a1212;background:#070708;padding:8px;font-size:12px;text-align:left}
+.line{margin-bottom:6px;line-height:1.4}
+.line .ts{opacity:.5;font-size:10px}
+.line.zo b{color:var(--crimson-hi)}
+.line.op b{color:#9aa0a6}
+#wave{width:100%;height:90px;border:1px solid #3a1212;background:#070708;display:block}
+.comms-ctrl{display:flex;gap:8px;margin-top:10px}
+.comms-ctrl input{flex:1;background:#070708;color:var(--text);border:1px solid var(--crimson);padding:8px;font:inherit;font-size:12px}
+#pttBtn{width:100%;margin-top:10px;padding:14px;font-size:13px;user-select:none;touch-action:none}
+#pttBtn.active{background:var(--crimson-hi);color:#fff;box-shadow:0 0 14px var(--crimson-hi)}
+#pttBtn:disabled{opacity:.5;cursor:not-allowed}
+#commsStatus{font-size:11px;letter-spacing:1px;margin-top:8px;opacity:.8}
