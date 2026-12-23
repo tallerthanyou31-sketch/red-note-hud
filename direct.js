@@ -42,7 +42,7 @@
   };
 
   let operator = "zo";
-  let rec = null, active = false, listening = false, zoBusy = false;
+  let rec = null, active = false, listening = false, zoBusy = false, holding = false;
   let lastText = "", silenceTimer = null;
 
   function setState(s){ state.textContent = s; }
@@ -99,10 +99,10 @@
     const u = new SpeechSynthesisUtterance(text);
     const o = OPERATORS[key];
     const vs = synth.getVoices().filter(v => /^en/i.test(v.lang));
-    u.voice = (key === "zo" ? null : null) || vs[0] || null;
+    u.voice = vs[0] || null;
     u.pitch = o.pitch; u.rate = o.rate; u.volume = 1;
     u.onstart = () => { zoBusy = true; orb.classList.add("speaking"); setState(o.name + " TRANSMITTING"); if (listening && rec) { try { rec.stop(); } catch(_){} } };
-    u.onend = u.onerror = () => { zoBusy = false; orb.classList.remove("speaking"); if (active) { setState("RESUMING LISTEN"); startListen(); } else setState("STANDBY"); };
+    u.onend = u.onerror = () => { zoBusy = false; orb.classList.remove("speaking"); if (active && !holding) { setState("RESUMING LISTEN"); startListen(); } else if (!active) setState("STANDBY"); };
     synth.speak(u);
   }
 
@@ -129,8 +129,8 @@
     } else if (zoBusy){
       zoBusy = false;
       orb.classList.remove("speaking");
-      if (active) { setState("RESUMING LISTEN"); startListen(); }
-      else setState("STANDBY");
+      if (active && !holding) { setState("RESUMING LISTEN"); startListen(); }
+      else if (!active) setState("STANDBY");
     }
   }).observe(statusSrc, { childList: true, characterData: true, subtree: true });
 
@@ -159,7 +159,7 @@
   }
 
   function startListen(){
-    if (!rec || !active || zoBusy || listening) return;
+    if (!rec || !active || zoBusy || listening || holding) return;
     try { rec.start(); } catch(err) { setState("MIC BUSY"); }
   }
 
@@ -171,8 +171,9 @@
     }
     rec = new SR();
     rec.lang = "en-US"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
-    rec.onstart = () => { listening = true; orb.classList.add("listening"); setState("LISTENING"); };
+    rec.onstart = () => { listening = true; orb.classList.add("listening"); if (!holding) setState("LISTENING"); };
     rec.onresult = e => {
+      if (holding) return;
       let interim = "", fin = "";
       for (let i = e.resultIndex; i < e.results.length; i++){
         const r = e.results[i];
@@ -193,7 +194,7 @@
     rec.onend = () => {
       listening = false;
       orb.classList.remove("listening", "hot");
-      if (active && !zoBusy) { try { rec.start(); } catch(_){} }
+      if (active && !zoBusy && !holding) { try { rec.start(); } catch(_){} }
       else if (!active) setState("STANDBY");
     };
   }
@@ -212,6 +213,34 @@
     if (listening && rec) { try { rec.stop(); } catch(_){} }
     setState("STANDBY");
   }
+
+  // ---- Manual override: hold the orb to interrupt voice output and clear the buffer ----
+  function overrideStart(e){
+    if (e) e.preventDefault();
+    holding = true;
+    orb.classList.add("override");
+    // Interrupt any active TTS, including ZO voice output and persona speech
+    if (synth) { try { synth.cancel(); } catch(_){} }
+    zoBusy = false;
+    // Reset the voice engine state and clear the current buffer
+    clearTimeout(silenceTimer);
+    lastText = "";
+    live.textContent = "";
+    orb.classList.remove("speaking", "hot");
+    if (listening && rec) { try { rec.abort ? rec.abort() : rec.stop(); } catch(_){} }
+    setState("OVERRIDE HELD");
+  }
+  function overrideEnd(){
+    if (!holding) return;
+    holding = false;
+    orb.classList.remove("override");
+    if (active){ setState("RESUMING LISTEN"); startListen(); }
+    else setState("STANDBY");
+  }
+  orb.addEventListener("pointerdown", overrideStart);
+  document.addEventListener("pointerup", overrideEnd);
+  document.addEventListener("pointercancel", overrideEnd);
+  orb.addEventListener("contextmenu", e => e.preventDefault());
 
   tap.addEventListener("click", () => { if (tap.disabled) return; active ? disengage() : engage(); });
   dForm.addEventListener("submit", e => { e.preventDefault(); send(dInput.value); dInput.value = ""; });
