@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="comms.css">
 <link rel="stylesheet" href="direct.css">
 <link rel="stylesheet" href="telemetry.css">
+<link rel="stylesheet" href="tracker.css">
 </head>
 <body>
 <div class="crt" id="crt"></div>
@@ -111,6 +112,15 @@
       </div>
     </div>
 
+    <!-- Target acquisition: Apex and Null tracker -->
+    <div class="panel track">
+      <h2>TARGET ACQUISITION // APEX &middot; NULL</h2>
+      <canvas id="trackCanvas" width="420" height="420" aria-label="Tactical grid with simulated Apex and Null positions"></canvas>
+      <div id="trackStatus" class="tk-status"></div>
+      <div id="trackList" class="tk-list"></div>
+      <p class="tel-foot">Simulated positions for display only. These are not live locations.</p>
+    </div>
+
     <!-- System telemetry: device monitor -->
     <div class="panel tel">
       <h2>SYSTEM TELEMETRY // DEVICE MONITOR</h2>
@@ -127,13 +137,19 @@
   <footer class="foot">CLASSIFICATION: CRIMSON / OBSIDIAN &middot; SIMULATION ONLY</footer>
 </main>
 
-<!-- Full-screen ZO V.2 neural uplink -->
-<div id="direct" class="hidden" role="dialog" aria-label="ZO V.2 neural uplink">
+<!-- Full-screen neural uplink with operator switcher -->
+<div id="direct" class="hidden" role="dialog" aria-label="Neural uplink">
   <div class="d-top">
-    <h2>ZO V.2 NEURAL UPLINK // DIRECT CHANNEL</h2>
+    <h2>NEURAL UPLINK // DIRECT CHANNEL</h2>
     <span id="directState">STANDBY</span>
     <button id="directClose" type="button">CLOSE</button>
   </div>
+  <div class="op-bar" role="group" aria-label="Select operator">
+    <button class="op-tab" data-op="zo" type="button" aria-pressed="true">ZO V.2</button>
+    <button class="op-tab" data-op="stopwatch" type="button" aria-pressed="false">STOPWATCH</button>
+    <button class="op-tab" data-op="apex" type="button" aria-pressed="false">APEX</button>
+  </div>
+  <div id="opTag"></div>
   <div class="orb-wrap" id="orbWrap">
     <div class="ring-o r3"></div>
     <div class="ring-o"></div>
@@ -145,7 +161,7 @@
   <div class="d-foot">
     <button id="tapBtn" type="button">TAP TO ENGAGE</button>
     <form id="directForm" autocomplete="off">
-      <input id="directInput" type="text" placeholder="Or type to ZO V.2" aria-label="Type to ZO V.2">
+      <input id="directInput" type="text" placeholder="Or type a message" aria-label="Type a message">
       <button type="submit">SEND</button>
     </form>
   </div>
@@ -155,5 +171,6 @@
 <script src="comms.js"></script>
 <script src="direct.js"></script>
 <script src="telemetry.js"></script>
+<script src="tracker.js"></script>
 </body>
 </html>
