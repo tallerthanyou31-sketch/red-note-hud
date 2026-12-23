@@ -10,7 +10,6 @@
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
   let recog = null, listening = false, speaking = false, voice = null, pttHeld = false;
 
-  // ---- Operator/state readouts pulled from the HUD ----
   function readCap(){ const t = $("#batText").textContent || ""; return t.split("/")[0].trim() || "--"; }
   function readMode(){ return $("#modeLabel").textContent || "NORMAL"; }
   function readRuntime(){ return $("#runtime").textContent || "--"; }
@@ -19,25 +18,24 @@
   const STATS = "Combat IQ 9.4. Reflexes 9.1. Durability 6.8. Stamina 8.5. Stealth 8.9.";
   const LAT = "Shield deploy 0.15 seconds. Helmet expansion 0.42 seconds. Rope dart 0.35 seconds.";
 
-  // ---- Keyword intents (order matters: first match wins) ----
   const intents = [
-    [/\\b(hello|hi|hey|zo|online|comms check)\\b/, () => "Comms link is open, operator. ZO V dot 2 is online and listening."],
-    [/\\b(battery|power|charge|runtime|wh)\\b/, () => `Power bus reads ${readCap()} watt hours remaining. Current draw profile ${readMode()}. ${readRuntime()}.`],
-    [/\\b(sitrep|situation|status|report|systems)\\b/, () => `Sitrep. Mode ${readMode()}. Power ${readCap()} watt hours. Null proximity ${readNull()}. H.E.L.M. targeting locked. Gauntlet OLED active. Vault link secure. Telemetry nominal.`],
-    [/\\bnull\\b|glitch|emp/, () => `Null proximity is ${readNull()}. Null's aura is a hard override: it kills the rope dart reel and all high-tech gear within thirty feet. Recommend Faraday vault shielding. Telemetry nominal.`],
-    [/\\bapex\\b/, () => "Apex is a trio ally. Encrypted beacon routing to Apex and Stopwatch is armed for Shadow Trauma mode. Channel open."],
-    [/stopwatch/, () => "Stopwatch is a trio ally. Encrypted beacon routing is armed. Channel open."],
-    [/weapon|sidearm|pistol|gun/, () => "Sidearm is the matte black pistol with red dot sight. Rope dart launches in 0.35 seconds from the right bracer. Shield deploys in 0.15 seconds from the left forearm."],
-    [/threat|hostile|target|enemy|contact/, () => `Threat grid updated. Mode ${readMode()}. Target lock active. Chess engine projecting three move vectors. Null proximity ${readNull()}.`],
-    [/covert|covert-9|covert 9/, () => "Covert-9 profile engaged. Recon Ghost emissions drop to sub-vocal. Logging exit routes and patrol timing."],
-    [/stealth|ghost|recon|quiet/, () => "Stealth request acknowledged. Switching to Recon Ghost profile. Radio is sub-vocal only. H.E.L.M. dimmed to stealth lens."],
-    [/hellcat|challenger|car|vehicle/, () => "Hellcat savings tracker: target 95,000 dollars for the matte black widebody Challenger SRT Hellcat. Forty percent of base pipeline income and fifty percent of bounties feed the fund."],
-    [/stats|operator|combat|reflex|durab|stamina/, () => `Operator readout. ${STATS}`],
-    [/latency|shield|helmet|rope|dart/, () => `Tactical latency. ${LAT}`],
-    [/breach|quarantine|lockdown/, () => "Breach and quarantine mode ready. Four-path routing computed. Strobe compensation armed. Four hundred fifty watt draw."],
-    [/foresight|plan|architect/, () => "Foresight engine at max overclock. Full plan loaded to gauntlet OLED. Three hundred fifty watt draw."],
-    [/shadow|trauma|hurt|injur|medic/, () => "Shadow Trauma mode ready. Micro-coagulant sealing armed. Thermal masking on. Beacon to Apex and Stopwatch standing by."],
-    [/normal|reset|stand ?down/, () => "Standing down to normal. Baseline load two hundred fifty watts."]
+    [/\b(hello|hi|hey|zo|online|comms check)\b/, () => "Comms link is open, operator. ZO V dot 2 is online and listening."],
+    [/\b(battery|power|charge|runtime|wh)\b/, () => `Power bus reads ${readCap()} watt hours remaining. Current draw profile ${readMode()}. ${readRuntime()}.`],
+    [/\b(sitrep|situation|status|report|systems)\b/, () => `Sitrep. Mode ${readMode()}. Power ${readCap()} watt hours. Null proximity ${readNull()}. H.E.L.M. targeting locked. Gauntlet OLED active. Vault link secure. Telemetry nominal.`],
+    [/\b(null|glitch|emp)\b/, () => `Null proximity is ${readNull()}. Null's aura is a hard override: it kills the rope dart reel and all high-tech gear within thirty feet. Recommend Faraday vault shielding. Telemetry nominal.`],
+    [/\bapex\b/, () => "Apex is a trio ally. Encrypted beacon routing to Apex and Stopwatch is armed for Shadow Trauma mode. Channel open."],
+    [/\bstopwatch\b/, () => "Stopwatch is a trio ally. Encrypted beacon routing is armed. Channel open."],
+    [/\b(weapons?|sidearm|pistol|gun)\b/, () => "Sidearm is the matte black pistol with red dot sight. Rope dart launches in 0.35 seconds from the right bracer. Shield deploys in 0.15 seconds from the left forearm."],
+    [/\b(threats?|hostiles?|targets?|enemy|enemies|contacts?)\b/, () => `Threat grid updated. Mode ${readMode()}. Target lock active. Chess engine projecting three move vectors. Null proximity ${readNull()}.`],
+    [/\bcovert(-| )?9\b/, () => "Covert-9 profile engaged. Recon Ghost emissions drop to sub-vocal. Logging exit routes and patrol timing."],
+    [/\b(stealth|ghost|recon|quiet)\b/, () => "Stealth request acknowledged. Switching to Recon Ghost profile. Radio is sub-vocal only. H.E.L.M. dimmed to stealth lens."],
+    [/\b(hellcat|challenger|vehicle)\b/, () => "Hellcat savings tracker: target 95,000 dollars for the matte black widebody Challenger SRT Hellcat. Forty percent of base pipeline income and fifty percent of bounties feed the fund."],
+    [/\b(stats|operator|combat|reflexes?|durability|stamina)\b/, () => `Operator readout. ${STATS}`],
+    [/\b(latency|shield|helmet|rope|dart)\b/, () => `Tactical latency. ${LAT}`],
+    [/\b(breach|quarantine|lockdown)\b/, () => "Breach and quarantine mode ready. Four-path routing computed. Strobe compensation armed. Four hundred fifty watt draw."],
+    [/\b(foresight|architect)\b/, () => "Foresight engine at max overclock. Full plan loaded to gauntlet OLED. Three hundred fifty watt draw."],
+    [/\b(shadow|trauma|hurt|injured|medic)\b/, () => "Shadow Trauma mode ready. Micro-coagulant sealing armed. Thermal masking on. Beacon to Apex and Stopwatch standing by."],
+    [/\b(normal|reset|stand down)\b/, () => "Standing down to normal. Baseline load two hundred fifty watts."]
   ];
 
   const fallbacks = [
@@ -49,13 +47,12 @@
   ];
 
   function respond(text){
-    const t = text.toLowerCase().replace(/[^a-z0-9.\\- ]/g," ").trim();
+    const t = text.toLowerCase().replace(/[^a-z0-9\- ]/g," ").replace(/\s+/g," ").trim();
     if (/^(help|commands)$/.test(t)) return "Try: sitrep, battery, null, apex, stopwatch, weapons, threats, covert-9, stealth, hellcat, stats, latency, breach, foresight, shadow, normal.";
     for (const [re, fn] of intents) if (re.test(t)) return fn();
     return fallbacks[Math.floor(Math.random()*fallbacks.length)];
   }
 
-  // ---- Log ----
   function addLine(who, text){
     const d = document.createElement("div");
     d.className = "line " + (who === "ZO" ? "zo" : "op");
@@ -66,7 +63,6 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  // ---- Voice selection: prefer a deep English male voice ----
   function pickVoice(){
     if (!synth) return;
     const vs = synth.getVoices().filter(v => /^en/i.test(v.lang));
@@ -76,7 +72,8 @@
   }
   if (synth){ pickVoice(); synth.onvoiceschanged = pickVoice; }
 
-  // ---- Speech out, synced with waveform ----
+  function setStatus(s){ status.textContent = s; }
+
   function speak(text){
     if (!synth) { setStatus("Speech synthesis unavailable. Reply shown as text."); return; }
     synth.cancel();
@@ -88,9 +85,6 @@
     synth.speak(u);
   }
 
-  function setStatus(s){ status.textContent = s; }
-
-  // ---- Handle an operator message ----
   function handle(text){
     text = (text || "").trim();
     if (!text) return;
@@ -99,10 +93,8 @@
     setTimeout(() => { addLine("ZO", reply); speak(reply); }, 250);
   }
 
-  // ---- Text fallback ----
   $("#commsForm").addEventListener("submit", e => { e.preventDefault(); handle(input.value); input.value = ""; });
 
-  // ---- Speech recognition ----
   function initRecog(){
     if (!SR) {
       ptt.disabled = true; ptt.textContent = "VOICE UNAVAILABLE";
@@ -112,22 +104,21 @@
     recog = new SR();
     recog.lang = "en-US"; recog.interimResults = false; recog.continuous = false; recog.maxAlternatives = 1;
     recog.onstart = () => { listening = true; ptt.classList.add("active"); setStatus("Listening"); };
-    recog.onresult = e => { const t = e.results[0][0].transcript; handle(t); };
+    recog.onresult = e => { handle(e.results[0][0].transcript); };
     recog.onerror = e => { setStatus("Mic error: " + (e.error || "unknown")); };
     recog.onend = () => { listening = false; ptt.classList.remove("active"); if (!speaking) setStatus("Channel idle"); };
   }
   function startListen(){
     if (!recog || listening) return;
-    try { synth && synth.cancel(); recog.start(); } catch(err) { setStatus("Mic busy, try again."); }
+    try { if (synth) synth.cancel(); recog.start(); } catch(err) { setStatus("Mic busy, try again."); }
   }
   function stopListen(){ if (recog && listening) recog.stop(); }
-  // Push to talk: hold to talk, release to send. Tap also works via click on touch devices.
+  // Push to talk: hold to talk, release to send.
   ptt.addEventListener("pointerdown", e => { e.preventDefault(); pttHeld = true; startListen(); });
   ptt.addEventListener("pointerup", () => { if (pttHeld){ pttHeld = false; stopListen(); } });
   ptt.addEventListener("pointerleave", () => { if (pttHeld){ pttHeld = false; stopListen(); } });
   initRecog();
 
-  // ---- Waveform: animates while speaking, flat while idle ----
   let phase = 0;
   function draw(){
     const w = canvas.width, h = canvas.height;
@@ -146,6 +137,5 @@
   }
   draw();
 
-  // Greeting
   addLine("ZO", "ZO V dot 2 online. Comms channel open. Say sitrep for a status readout.");
 })();
